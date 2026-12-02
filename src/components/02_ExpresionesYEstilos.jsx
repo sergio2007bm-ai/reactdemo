@@ -16,14 +16,28 @@ import { useState } from 'react';
 
 const formatearEuros = (cantidad) => `${cantidad.toFixed(2)} €`;
 
+// Ticket 03: tipos impositivos disponibles
+const TIPOS_IVA = [
+  { valor: 21, etiqueta: 'General (21%)' },
+  { valor: 10, etiqueta: 'Reducido (10%)' },
+  { valor: 4, etiqueta: 'Superreducido (4%)' }
+];
+
 export default function ExpresionesYEstilos() {
   const [precioBase, setPrecioBase] = useState(100);
+  const [ivaPct, setIvaPct] = useState(21);
+  const [descuento, setDescuento] = useState(0);
   const [colorDestacado, setColorDestacado] = useState('#38bdf8');
-  const IVA = 0.21;
+
+  // Valores calculados (no necesitan estado propio: se derivan de los anteriores)
+  const importeDescontado = precioBase * (descuento / 100);
+  const baseImponible = precioBase - importeDescontado;
+  const cuotaIva = baseImponible * (ivaPct / 100);
+  const totalFinal = baseImponible + cuotaIva;
 
   // Objeto de estilos dinámico en JavaScript
   const estiloTarjetaDinamica = {
-    backgroundColor: '#0f172a',
+    backgroundColor: 'var(--surface-alt)',
     border: `2px solid ${colorDestacado}`,
     borderRadius: '10px',
     padding: '1rem',
@@ -39,7 +53,8 @@ export default function ExpresionesYEstilos() {
 
       <div className="grid-2">
         <div className="box">
-          <h3>Expresiones evaluadas en tiempo real</h3>
+          <h3>Calculadora fiscal en tiempo real</h3>
+
           <label htmlFor="precio-input">Precio base (€):</label>
           <input
             id="precio-input"
@@ -49,14 +64,65 @@ export default function ExpresionesYEstilos() {
             onChange={(e) => setPrecioBase(Number(e.target.value) || 0)}
           />
 
+          <label htmlFor="iva-select" style={{ display: 'block', marginTop: '0.75rem' }}>
+            Tipo de IVA:
+          </label>
+          <select
+            id="iva-select"
+            className="input"
+            value={ivaPct}
+            onChange={(e) => setIvaPct(Number(e.target.value))}
+          >
+            {TIPOS_IVA.map((t) => (
+              <option key={t.valor} value={t.valor}>
+                {t.etiqueta}
+              </option>
+            ))}
+          </select>
+
+          <label htmlFor="descuento-input" style={{ display: 'block', marginTop: '0.75rem' }}>
+            Descuento (%) entre 0 y 50:
+          </label>
+          <input
+            id="descuento-input"
+            type="number"
+            className="input"
+            min="0"
+            max="50"
+            value={descuento}
+            onChange={(e) => {
+              const n = Number(e.target.value) || 0;
+              setDescuento(Math.min(50, Math.max(0, n)));
+            }}
+          />
+
           <ul className="list">
             <li className="list-item">
-              <span>Operación matemática directa:</span>
-              <strong>{precioBase * IVA} € (IVA 21%)</strong>
+              <span>Precio base:</span>
+              <strong>{formatearEuros(precioBase)}</strong>
             </li>
             <li className="list-item">
-              <span>Llamada a función:</span>
-              <strong>{formatearEuros(precioBase * (1 + IVA))}</strong>
+              <span>Importe descontado:</span>
+              <strong>- {formatearEuros(importeDescontado)}</strong>
+            </li>
+            <li className="list-item">
+              <span>Base imponible:</span>
+              <strong>{formatearEuros(baseImponible)}</strong>
+            </li>
+            <li className="list-item">
+              <span>Cuota de IVA ({ivaPct}%):</span>
+              <strong>{formatearEuros(cuotaIva)}</strong>
+            </li>
+            <li className="list-item">
+              <span>Total final:</span>
+              <strong
+                style={{
+                  color: descuento > 0 ? '#10b981' : 'inherit',
+                  fontSize: '1.1rem'
+                }}
+              >
+                {formatearEuros(totalFinal)}
+              </strong>
             </li>
             <li className="list-item">
               <span>Valores ignorados (true/false/null):</span>
@@ -69,7 +135,7 @@ export default function ExpresionesYEstilos() {
           <h3 style={{ color: colorDestacado, marginTop: 0 }}>
             Estilos en línea con style=&#123;&#123; camelCase &#125;&#125;
           </h3>
-          <p style={{ fontSize: '0.92rem', color: '#cbd5e1' }}>
+          <p style={{ fontSize: '0.92rem', color: 'var(--muted)' }}>
             El borde y el título de este recuadro se calculan dinámicamente desde un objeto
             JavaScript usando <code className="code-inline">border</code> y <code className="code-inline">color</code>.
           </p>
