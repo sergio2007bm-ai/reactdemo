@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 // ============================================================================
 // [CLAVE EXPOSICIÓN 1] REGLAS SINTÁCTICAS FUNDAMENTALES DE JSX
 // ----------------------------------------------------------------------------
@@ -19,9 +21,12 @@ function EtiquetaInfo({ texto }) {
 }
 
 export default function SintaxisYFragmentos() {
-  // Este bloque demuestra el uso de Fragment (<>...</>):
-  // Si inspeccionas el DOM en el navegador (F12), verás que el Fragment
-  // NO crea ningún <div> extra envolviendo las tarjetas.
+  // Ticket 02: input controlado con validación inmediata
+  const [alumno, setAlumno] = useState('');
+  const nombre = alumno.trim();
+  const hayError = nombre.length > 0 && nombre.length < 3; // booleano real (evita la trampa del 0)
+  const esValido = nombre.length >= 3;
+
   return (
     <>
       <section className="card">
@@ -44,19 +49,31 @@ export default function SintaxisYFragmentos() {
               type="text"
               className="input"
               placeholder="Ej.: Elena Martínez"
-              readOnly={false}
+              value={alumno}
+              onChange={(e) => setAlumno(e.target.value)}
             />
+
+            {hayError && (
+              <p role="alert" style={{ color: '#ef4444', marginTop: '0.4rem' }}>
+                El nombre debe tener al menos 3 caracteres.
+              </p>
+            )}
+            {esValido && (
+              <p style={{ color: '#10b981', marginTop: '0.4rem' }}>
+                Bienvenido/a al portal, {nombre}
+              </p>
+            )}
           </div>
 
           <div className="box box-warn">
             <h3>Componentes en Mayúscula vs. HTML</h3>
-            <p style={{ marginBottom: '0.75rem', color: '#cbd5e1', fontSize: '0.9rem' }}>
+            <p style={{ marginBottom: '0.75rem', color: 'var(--muted)', fontSize: '0.9rem' }}>
               Abajo renderizamos un componente propio <code className="code-inline">&lt;EtiquetaInfo /&gt;</code>:
             </p>
             <EtiquetaInfo texto="Componente con inicial Mayúscula" />
             <br />
             <br />
-            <small style={{ color: '#94a3b8' }}>
+            <small style={{ color: 'var(--muted)' }}>
               Nota: los saltos de línea anteriores usan <code className="code-inline">&lt;br /&gt;</code> cerrado.
             </small>
           </div>
