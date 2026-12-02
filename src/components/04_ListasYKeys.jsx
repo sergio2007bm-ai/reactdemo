@@ -21,20 +21,33 @@ const MODULOS_INICIALES = [
 export default function ListasYKeys() {
   const [modulos, setModulos] = useState(MODULOS_INICIALES);
   const [nuevoNombre, setNuevoNombre] = useState('');
+  const [busqueda, setBusqueda] = useState('');
+  const [error, setError] = useState('');
 
   const agregarModulo = (e) => {
     e.preventDefault();
-    if (!nuevoNombre.trim()) return;
+    const nombreLimpio = nuevoNombre.trim();
+    if (!nombreLimpio) return;
+
+    // Ticket 05: control de duplicados sin distinguir mayúsculas/minúsculas
+    const existe = modulos.some(
+      (m) => m.nombre.toLowerCase() === nombreLimpio.toLowerCase()
+    );
+    if (existe) {
+      setError(`El módulo "${nombreLimpio}" ya existe en la lista.`);
+      return;
+    }
 
     const nuevo = {
       id: `mod-${Date.now()}`, // ID único estable (mejor que usar el índice del array)
       codigo: 'OPT',
-      nombre: nuevoNombre.trim(),
+      nombre: nombreLimpio,
       horas: 60
     };
     // Insertamos al principio para demostrar que React conserva la identidad de cada fila
     setModulos([nuevo, ...modulos]);
     setNuevoNombre('');
+    setError('');
   };
 
   const eliminarModulo = (idAEliminar) => {
@@ -44,6 +57,14 @@ export default function ListasYKeys() {
   const invertirOrden = () => {
     setModulos([...modulos].reverse());
   };
+
+  // Ticket 05: filtrado en tiempo real por nombre o código
+  const termino = busqueda.trim().toLowerCase();
+  const modulosFiltrados = modulos.filter(
+    (m) =>
+      m.nombre.toLowerCase().includes(termino) ||
+      m.codigo.toLowerCase().includes(termino)
+  );
 
   return (
     <section className="card">
@@ -60,7 +81,11 @@ export default function ListasYKeys() {
           style={{ flex: '1 1 260px', marginTop: 0 }}
           placeholder="Añadir nuevo módulo al principio de la lista..."
           value={nuevoNombre}
-          onChange={(e) => setNuevoNombre(e.target.value)}
+          onChange={(e) => {
+            setNuevoNombre(e.target.value);
+            setError('');
+          }}
+          aria-label="Nombre del nuevo módulo"
         />
         <button type="submit" className="btn">Añadir módulo</button>
         <button type="button" className="btn btn-secondary" onClick={invertirOrden}>
@@ -68,14 +93,34 @@ export default function ListasYKeys() {
         </button>
       </form>
 
+      {error && (
+        <p role="alert" style={{ color: '#ef4444', marginTop: '0.5rem', fontWeight: 600 }}>
+          {error}
+        </p>
+      )}
+
+      <input
+        type="search"
+        className="input"
+        style={{ marginTop: '0.75rem' }}
+        placeholder="Buscar por nombre o código (ej.: DI, datos...)"
+        value={busqueda}
+        onChange={(e) => setBusqueda(e.target.value)}
+        aria-label="Buscar módulos"
+      />
+
+      <p className="subtitle" style={{ marginTop: '0.75rem', marginBottom: 0 }}>
+        Mostrando {modulosFiltrados.length} de {modulos.length} módulos
+      </p>
+
       <ul className="list">
-        {modulos.map((modulo) => (
+        {modulosFiltrados.map((modulo) => (
           // [CLAVE EXPOSICIÓN] La `key` va siempre en el elemento raíz del `.map()`
           <li key={modulo.id} className="list-item">
             <div>
               <span className="pill" style={{ marginRight: '0.6rem' }}>{modulo.codigo}</span>
               <strong>{modulo.nombre}</strong>
-              <span style={{ color: '#94a3b8', marginLeft: '0.5rem', fontSize: '0.85rem' }}>
+              <span style={{ color: 'var(--muted)', marginLeft: '0.5rem', fontSize: '0.85rem' }}>
                 ({modulo.horas} h · key: <code className="code-inline">{modulo.id}</code>)
               </span>
             </div>
@@ -93,6 +138,12 @@ export default function ListasYKeys() {
       {modulos.length === 0 && (
         <p className="subtitle" style={{ marginTop: '0.75rem' }}>
           No quedan módulos en la lista. Añade uno nuevo arriba.
+        </p>
+      )}
+
+      {modulos.length > 0 && modulosFiltrados.length === 0 && (
+        <p className="subtitle" style={{ marginTop: '0.75rem' }}>
+          Ningún módulo coincide con la búsqueda.
         </p>
       )}
 
