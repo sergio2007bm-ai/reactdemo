@@ -9,7 +9,8 @@ import { useState } from 'react';
 // 4. TRAMPA CLÁSICA DE EXAMEN:
 //    `{notificaciones && <p>...</p>}` -> Si `notificaciones` vale 0, React
 //    NO lo ignora: pinta literalmente el número "0" en pantalla.
-//    SOLUCIÓN: Convertir siempre a booleano -> `{notificaciones > 0 && ...}`.
+//    SOLUCIÓN: Convertir siempre a booleano -> `{notificaciones > 0 && ...}`
+//    o bien `{!!notificaciones && ...}`.
 // ============================================================================
 
 export default function RenderizadoCondicional() {
@@ -50,6 +51,15 @@ export default function RenderizadoCondicional() {
         <button type="button" className="btn btn-danger" onClick={() => setNotificaciones(0)}>
           Poner a 0
         </button>
+        {/* Ticket 04: botón deshabilitado cuando no hay avisos */}
+        <button
+          type="button"
+          className="btn btn-secondary"
+          onClick={() => setNotificaciones(0)}
+          disabled={notificaciones === 0}
+        >
+          Marcar todas como leídas
+        </button>
       </div>
 
       <div className="grid-2">
@@ -66,18 +76,18 @@ export default function RenderizadoCondicional() {
           </p>
         </div>
 
-        {/* 3. OPERADOR && — COMPARATIVA CON Y SIN LA TRAMPA DEL 0 */}
+        {/* 3. OPERADOR && — AMBAS VERSIONES YA SON SEGURAS */}
         <div className="box box-danger">
           <h3>Demostración en vivo: la Trampa del 0</h3>
-          <p style={{ fontSize: '0.88rem', color: '#cbd5e1', marginBottom: '0.5rem' }}>
-            Pon el contador a <strong>0</strong> y observa la diferencia entre ambos bloques:
+          <p style={{ fontSize: '0.88rem', color: 'var(--muted)', marginBottom: '0.5rem' }}>
+            Pon el contador a <strong>0</strong>: ningún bloque pinta un 0 suelto.
           </p>
 
           <p>
-            <strong>Incorrecto</strong> (<code className="code-inline">notificaciones &amp;&amp; ...</code>):{' '}
-            {/* BUG INTENCIONADO CON FINES DIDÁCTICOS: cuando vale 0, pinta "0" */}
+            <strong>Corregido</strong> (<code className="code-inline">!!notificaciones &amp;&amp; ...</code>):{' '}
+            {/* Ticket 04: antes era `notificaciones && ...` y pintaba "0" */}
             <span style={{ color: '#f87171', fontWeight: 'bold' }}>
-              {notificaciones && <span>Tienes {notificaciones} avisos</span>}
+              {!!notificaciones && <span>Tienes {notificaciones} avisos</span>}
             </span>
           </p>
 
@@ -87,6 +97,13 @@ export default function RenderizadoCondicional() {
               {notificaciones > 0 && <span>Tienes {notificaciones} avisos</span>}
             </span>
           </p>
+
+          {/* Ticket 04: estado vacío */}
+          {notificaciones === 0 && (
+            <p style={{ marginTop: '0.75rem', color: 'var(--muted)' }}>
+              Estás al día. No tienes notificaciones pendientes
+            </p>
+          )}
         </div>
       </div>
 
